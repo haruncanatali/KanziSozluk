@@ -1,0 +1,6 @@
+@KanziSozluk.Api_HostAddress = http://localhost:5252
+
+GET {{KanziSozluk.Api_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

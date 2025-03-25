@@ -1,0 +1,163 @@
+﻿using KanziSozluk.Application.Common.Exceptions;
+using KanziSozluk.Application.Common.Interfaces;
+using KanziSozluk.Application.Common.Interfaces.SignalR;
+using KanziSozluk.Application.Common.Models;
+using KanziSozluk.Domain.Entities;
+using KanziSozluk.Domain.Enums;
+using KanziSozluk.Domain.Identity;
+using MediatR;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
+
+namespace KanziSozluk.Application.Users.Commands.Create
+{
+    public class CreateUserCommand : IRequest<BaseResponseModel<long>>
+    {
+        public string FirstName { get; set; }
+        public string Surname { get; set; }
+        public DateTime Birthdate { get; set; }
+        public Gender Gender { get; set; }
+        public string Username { get; set; }
+        public string Password { get; set; }
+        public string Email { get; set; }
+        public string Phone { get; set; }
+        public IFormFile? Photo { get; set; }
+        public string? RoleName { get; set; }
+
+        public class Handler : IRequestHandler<CreateUserCommand, BaseResponseModel<long>>
+        {
+            private readonly UserManager<User> _userManager;
+            private readonly RoleManager<Role> _roleManager;
+            private readonly IApplicationContext _context;
+            private readonly IFileManager _fileManager;
+            private readonly ICurrentUserService _currentUserService;
+            private readonly IUserNotificationService _userNotificationService;
+
+            public Handler(UserManager<User> userManager, RoleManager<Role> roleManager, IFileManager fileManager,
+                IApplicationContext context, ICurrentUserService currentUserService, IUserNotificationService userNotificationService)
+            {
+                _userManager = userManager;
+                _roleManager = roleManager;
+                _fileManager = fileManager;
+                _context = context;
+                _currentUserService = currentUserService;
+                _userNotificationService = userNotificationService;
+            }
+
+            public async Task<BaseResponseModel<long>> Handle(CreateUserCommand request, CancellationToken cancellationToken)
+            {
+                try
+                {
+                    bool dublicateControl = await _context.Users.AnyAsync(x => x.Email == request.Email, cancellationToken);
+                    if(!dublicateControl)
+                        dublicateControl = await _context.Users.AnyAsync(x => x.UserName == request.Username, cancellationToken);
+
+                    if (dublicateControl)
+                    {
+                        throw new BadRequestException("Eklenmek istenen kullanıcı mükerrer kontrolden geçemedi. Aynı kullanıcı adı veya E-Posta'ya sahip kullanıcı sistemde mevcut görünüyor.");
+                    }
+
+                    User entity = new()
+                    {
+                        CreatedAt = DateTime.Now,
+                        FirstName = request.FirstName,
+                        Surname = request.Surname,
+                        UserName = request.Username,
+                        Email = request.Email,
+                        Gender = request.Gender,
+                        Birthdate = request.Birthdate,
+                        RefreshToken = String.Empty,
+                        RefreshTokenExpiredTime = DateTime.Now,
+                        PhoneNumber = request.Phone,
+                        Status = UserStatus.Active
+                    };
+
+                    var response = await _userManager.CreateAsync(entity, request.Password);
+
+                    if (response.Succeeded)
+                    {
+                        Role? normalRole = await _roleManager.FindByNameAsync("Normal");
+
+                        if (normalRole == null)
+                        {
+                            await _roleManager.CreateAsync(new Role
+                            {
+                                Name = "Normal"
+                            });
+                        }
+
+                        if (request.RoleName != null)
+                        {
+                            Role? role = await _roleManager.FindByNameAsync(request.RoleName);
+
+                            if (role != null)
+                            {
+                                await _userManager.AddToRoleAsync(entity, request.RoleName);
+                            }
+                            else
+                            {
+                                await _userManager.AddToRoleAsync(entity, "Normal");
+                            }
+                        }
+                        else
+                        {
+                            await _userManager.AddToRoleAsync(entity, "Normal");
+                        }
+                    }
+                    else
+                    {
+                        throw new BadRequestException($"Kullanıcı eklenirken hata meydana geldi.");
+                    }
+
+                    entity.ProfilePhoto = _fileManager.Upload(request.Photo, FileRoot.UserProfile);
+                    entity.CreatedBy = _currentUserService.UserId != 0 ? _currentUserService.UserId : entity.Id;
+                    
+                    await _userManager.UpdateAsync(entity);
+
+                    bool isUserAdmin = await _userManager.IsInRoleAsync(entity, "Admin");
+                    List<UsersPermission> permissions = new List<UsersPermission>();
+
+                    if (isUserAdmin)
+                    {
+                        _userNotificationService.NotifyUserCreatedAsync($"{entity.FullName}({entity.UserName}) kullanıcısı admin olarak sisteme eklendi.");
+                        permissions = GetPermissionsWithoutNotSavingDb([0], entity.Id);
+                    }
+                    else
+                    {
+                        permissions = GetPermissionsWithoutNotSavingDb([2,3], entity.Id);
+                    }
+
+                    await _context.UsersPermissions.AddRangeAsync(permissions, cancellationToken);
+                    await _context.SaveChangesAsync(cancellationToken);
+
+                    return BaseResponseModel<long>.Success(entity.Id, $"Kullanıcı başarıyla eklendi. Username:{request.Email}");
+                }
+                catch (Exception e)
+                {
+                    throw new BadRequestException($"Kullanıcı ({request.Email}) eklenirken hata meydana geldi. Hata: {e.Message}");
+                }
+            }
+
+            public List<UsersPermission> GetPermissionsWithoutNotSavingDb(List<int> permissionsIds, long userId)
+            {
+                List<UsersPermission> retVal = new List<UsersPermission>();
+
+                if (permissionsIds?.Count == 0)
+                    return retVal;
+
+                permissionsIds = permissionsIds.Distinct().ToList();
+                foreach (var permissionId in permissionsIds)
+                {
+                    retVal.Add(new UsersPermission
+                    {
+                        UserId = userId,
+                        Permission = permissionId
+                    });
+                }
+
+                return retVal;
+            }
+        }
+    }
+}
