@@ -19,15 +19,16 @@ builder.Services.AddSettingsConfig(builder.Configuration);
 
 builder.Services.AddScoped<ICurrentUserService, CurrentUserService>();
 
-/*builder.Services.AddCors(options =>
-    options.AddPolicy("myclients", builder =>
-        builder.AllowAnyHeader().AllowAnyMethod().AllowAnyOrigin()));*/
-
 builder.Services.AddCors(options =>
 {
     options.AddPolicy("myclients", builder =>
     {
         builder.WithOrigins("http://127.0.0.1:5500") // SignalR test endpoint
+            .AllowAnyHeader()
+            .AllowAnyMethod()
+            .AllowCredentials();
+
+        builder.WithOrigins("http://localhost:5173") // Dev admin-ui endpoint
             .AllowAnyHeader()
             .AllowAnyMethod()
             .AllowCredentials();

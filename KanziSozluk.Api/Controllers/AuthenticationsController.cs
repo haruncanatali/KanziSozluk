@@ -7,23 +7,25 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace KanziSozluk.Api.Controllers
 {
-    [AllowAnonymous]
     public class AuthenticationsController : BaseController
     {
+        [AllowAnonymous]
         [HttpPost]
         [Route("login")]
-        public async Task<ActionResult<ActionResult<LoginDto>>> Login(LoginCommand loginModel)
+        public async Task<ActionResult<ActionResult<LoginDto>>> Login([FromForm] LoginCommand loginModel)
         {
             return Ok(await Mediator.Send(loginModel));
         }
 
+        [Authorize]
         [HttpPost]
         [Route("password-change")]
-        public async Task<ActionResult<BaseResponseModel<long>>> HardPasswordChange(HardPasswordChangeCommand request)
+        public async Task<ActionResult<BaseResponseModel<long>>> HardPasswordChange([FromForm] HardPasswordChangeCommand request)
         {
             return Ok(await Mediator.Send(request));
         }
 
+        [AllowAnonymous]
         [HttpGet]
         [Route("refreshtoken")]
         public async Task<ActionResult<ActionResult<LoginDto>>> RefreshToken(string refreshToken)
