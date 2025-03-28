@@ -1,4 +1,5 @@
 ﻿using System.Text.Json;
+using KanziSozluk.Application.Common.Models;
 
 namespace KanziSozluk.Api.Middlewares
 {
@@ -28,10 +29,7 @@ namespace KanziSozluk.Api.Middlewares
             context.Response.ContentType = "application/json";
             context.Response.StatusCode = StatusCodes.Status500InternalServerError;
 
-            var response = new
-            {
-                error = exception.Message
-            };
+            var response = BaseResponseModel<string>.FailureSingle(exception.Message);
 
             await context.Response.WriteAsync(JsonSerializer.Serialize(response));
         }
