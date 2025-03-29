@@ -43,6 +43,14 @@ namespace KanziSozluk.Application.Common.Helpers
             return value.Replace(oldValue, newValue);
         }
 
+        public static string SafeToLower(this string? value)
+        {
+            if (string.IsNullOrEmpty(value))
+                return string.Empty;
+
+            return value.ToLower();
+        }
+
         public static bool SafeContains(this string? value, string keyword, StringComparison comparison = StringComparison.Ordinal)
         {
             if (string.IsNullOrEmpty(value) || string.IsNullOrEmpty(keyword))

@@ -27,6 +27,7 @@ namespace KanziSozluk.Persistence
         public DbSet<Topic> Topics { get; set; }
         public DbSet<TopicCategory> TopicCategories { get; set; }
         public DbSet<UsersPermission> UsersPermissions { get; set; }
+        public DbSet<Complaint> Complaints { get; set; }
 
         #endregion
 

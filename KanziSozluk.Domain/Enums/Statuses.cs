@@ -33,4 +33,12 @@ namespace KanziSozluk.Domain.Enums
         [Description("Pasif")]
         Passive
     }
+
+    public enum ComplaintStatus
+    {
+        [Description("Beklemede")]
+        Pending = 1,
+        [Description("Çözüldü")]
+        Solved
+    }
 }

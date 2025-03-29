@@ -2,6 +2,7 @@
 using KanziSozluk.Application.Common.Interfaces;
 using KanziSozluk.Application.Common.Managers;
 using KanziSozluk.Application.Common.Models;
+using KanziSozluk.Domain.Enums;
 using KanziSozluk.Domain.Identity;
 using MediatR;
 using Microsoft.AspNetCore.Identity;
@@ -56,11 +57,13 @@ namespace KanziSozluk.Application.Users.Commands.Delete
                         await _context.SaveChangesAsync(cancellationToken);
                     }
 
+                    string? photoPath = user.ProfilePhoto;
+
                     IdentityResult result = await _userManager.DeleteAsync(user);
 
                     if (result.Succeeded)
                     {
-                        _fileManager.Delete(user.ProfilePhoto);
+                        await _fileManager.DeleteAsync(photoPath, FileRoot.UserProfile);
 
                         await transaction.CommitAsync(cancellationToken);
 

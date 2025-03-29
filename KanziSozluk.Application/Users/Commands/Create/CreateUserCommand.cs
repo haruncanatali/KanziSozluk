@@ -110,7 +110,7 @@ namespace KanziSozluk.Application.Users.Commands.Create
                         throw new BadRequestException($"Kullanıcı eklenirken hata meydana geldi.");
                     }
 
-                    entity.ProfilePhoto = _fileManager.Upload(request.Photo, FileRoot.UserProfile);
+                    entity.ProfilePhoto = await _fileManager.TakeUploadActionAsync(request.Photo, FileRoot.UserProfile);
                     entity.CreatedBy = _currentUserService.UserId != 0 ? _currentUserService.UserId : entity.Id;
                     
                     await _userManager.UpdateAsync(entity);

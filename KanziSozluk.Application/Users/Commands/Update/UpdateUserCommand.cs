@@ -76,12 +76,7 @@ namespace KanziSozluk.Application.Users.Commands.Update
 
                     if (request.Photo != null)
                     {
-                        if (!string.IsNullOrWhiteSpace(user.ProfilePhoto))
-                        {
-                            _fileManager.Delete(user.ProfilePhoto);
-                        }
-
-                        user.ProfilePhoto = _fileManager.Upload(request.Photo, FileRoot.UserProfile);
+                        user.ProfilePhoto = await _fileManager.TakeUploadActionAsync(request.Photo, FileRoot.UserProfile);
                     }
 
                     if (!string.IsNullOrWhiteSpace(request.RoleName))

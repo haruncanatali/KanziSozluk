@@ -18,23 +18,7 @@ builder.Services.AddSwaggerConfig();
 builder.Services.AddSettingsConfig(builder.Configuration);
 
 builder.Services.AddScoped<ICurrentUserService, CurrentUserService>();
-
-builder.Services.AddCors(options =>
-{
-    options.AddPolicy("myclients", builder =>
-    {
-        builder.WithOrigins("http://127.0.0.1:5500") // SignalR test endpoint
-            .AllowAnyHeader()
-            .AllowAnyMethod()
-            .AllowCredentials();
-
-        builder.WithOrigins("http://localhost:5173") // Dev admin-ui endpoint
-            .AllowAnyHeader()
-            .AllowAnyMethod()
-            .AllowCredentials();
-    });
-});
-
+builder.Services.AddCustomCors();
 
 var loggerConfig = SerilogConfig.CreateSerilogLogger(builder.Configuration);
 Log.Logger = loggerConfig.CreateLogger();
@@ -54,7 +38,11 @@ builder.Services.AddHttpContextAccessor();
 builder.Services.AddControllersWithViews()
     .AddFluentValidation(fv => fv.RegisterValidatorsFromAssemblyContaining<IApplicationContext>());
 
-builder.Services.AddControllers();
+builder.Services.AddControllers()
+    .AddNewtonsoftJson(options =>
+    {
+        options.SerializerSettings.ContractResolver = new Newtonsoft.Json.Serialization.CamelCasePropertyNamesContractResolver();
+    });
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSignalR();
 

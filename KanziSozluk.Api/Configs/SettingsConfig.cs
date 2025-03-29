@@ -19,6 +19,7 @@ namespace KanziSozluk.Api.Configs
             CultureInfo.DefaultThreadCurrentUICulture = cultureInfo;
 
             services.Configure<TokenSettings>(configuration.GetSection("TokenSetting"));
+            services.Configure<AWS3UserImagesSetting>(configuration.GetSection("AWS3UserImagesSetting"));
             services.AddTransient<TokenManager>();
 
             services.AddScoped<IFileManager, FileManager>();
