@@ -1,7 +1,9 @@
 ﻿using KanziSozluk.Application.Common.Exceptions;
+using KanziSozluk.Application.Common.Helpers;
 using KanziSozluk.Application.Common.Interfaces;
 using KanziSozluk.Application.Common.Interfaces.SignalR;
 using KanziSozluk.Application.Common.Models;
+using KanziSozluk.Application.Users.Commands.VerifyAccount;
 using KanziSozluk.Domain.Entities;
 using KanziSozluk.Domain.Enums;
 using KanziSozluk.Domain.Identity;
@@ -33,9 +35,10 @@ namespace KanziSozluk.Application.Users.Commands.Create
             private readonly IFileManager _fileManager;
             private readonly ICurrentUserService _currentUserService;
             private readonly IUserNotificationService _userNotificationService;
+            private readonly IMailManager _mailManager;
 
             public Handler(UserManager<User> userManager, RoleManager<Role> roleManager, IFileManager fileManager,
-                IApplicationContext context, ICurrentUserService currentUserService, IUserNotificationService userNotificationService)
+                IApplicationContext context, ICurrentUserService currentUserService, IUserNotificationService userNotificationService, IMailManager mailManager)
             {
                 _userManager = userManager;
                 _roleManager = roleManager;
@@ -43,10 +46,14 @@ namespace KanziSozluk.Application.Users.Commands.Create
                 _context = context;
                 _currentUserService = currentUserService;
                 _userNotificationService = userNotificationService;
+                _mailManager = mailManager;
             }
 
             public async Task<BaseResponseModel<long>> Handle(CreateUserCommand request, CancellationToken cancellationToken)
             {
+                await using var transaction =
+                    await ((DbContext)_context).Database.BeginTransactionAsync(cancellationToken);
+
                 try
                 {
                     bool dublicateControl = await _context.Users.AnyAsync(x => x.Email == request.Email, cancellationToken);
@@ -70,7 +77,10 @@ namespace KanziSozluk.Application.Users.Commands.Create
                         RefreshToken = String.Empty,
                         RefreshTokenExpiredTime = DateTime.Now,
                         PhoneNumber = request.Phone,
-                        Status = UserStatus.Active
+                        Status = UserStatus.Passive,
+                        EmailConfirmed = false,
+                        VerificationCode = Guid.NewGuid().ToString().SafeSubstring(0,16),
+                        VerificationValidityTime = DateTime.Now.AddDays(7)
                     };
 
                     var response = await _userManager.CreateAsync(entity, request.Password);
@@ -131,10 +141,17 @@ namespace KanziSozluk.Application.Users.Commands.Create
                     await _context.UsersPermissions.AddRangeAsync(permissions, cancellationToken);
                     await _context.SaveChangesAsync(cancellationToken);
 
-                    return BaseResponseModel<long>.Success(entity.Id, $"Kullanıcı başarıyla eklendi. Username:{request.Email}");
+                    var sendVerificationMailResponse = await _mailManager.PrepareVerificationMail(_userManager, entity);
+                    if (sendVerificationMailResponse.PNot())
+                        throw new BadRequestException("Doğrulama mesajı gönderilirken sistem hatası meydana geldi.");
+
+                    await transaction.CommitAsync(cancellationToken);
+
+                    return BaseResponseModel<long>.Success(entity.Id, $"Kullanıcı başarıyla eklendi. Lütfen E-Posta adresinize gelen doğrulama linkini onaylayınız. Username:{request.Email}");
                 }
                 catch (Exception e)
                 {
+                    await transaction.RollbackAsync(cancellationToken);
                     throw new BadRequestException($"Kullanıcı ({request.Email}) eklenirken hata meydana geldi. Hata: {e.Message}");
                 }
             }

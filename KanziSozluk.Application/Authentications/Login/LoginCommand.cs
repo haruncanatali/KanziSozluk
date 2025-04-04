@@ -1,4 +1,5 @@
 ﻿using KanziSozluk.Application.Common.Exceptions;
+using KanziSozluk.Application.Common.Helpers;
 using KanziSozluk.Application.Common.Managers;
 using KanziSozluk.Application.Common.Mappings;
 using KanziSozluk.Application.Common.Models;
@@ -35,6 +36,10 @@ namespace KanziSozluk.Application.Authentications.Login
 
                 if (appUser != null)
                 {
+
+                    if (appUser.EmailConfirmed.PNot())
+                        throw new BadRequestException("E-Posta hesabınıza gelen hesap doğrulama linkini onaylamalısınız.");
+
                     SignInResult result = await _signInManager.PasswordSignInAsync(appUser.UserName, request.Password,
                         false, false);
 

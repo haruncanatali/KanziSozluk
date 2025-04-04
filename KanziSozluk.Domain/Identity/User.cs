@@ -11,6 +11,8 @@ namespace KanziSozluk.Domain.Identity
         public string Surname { get; set; }
         public string? ProfilePhoto { get; set; }
         public DateTime Birthdate { get; set; }
+        public string VerificationCode { get; set; }
+        public DateTime VerificationValidityTime { get; set; }
 
         public Gender Gender { get; set; }
         public UserStatus Status { get; set; }

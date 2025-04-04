@@ -20,9 +20,11 @@ namespace KanziSozluk.Api.Configs
 
             services.Configure<TokenSettings>(configuration.GetSection("TokenSetting"));
             services.Configure<AWS3UserImagesSetting>(configuration.GetSection("AWS3UserImagesSetting"));
+            services.Configure<AWSESetting>(configuration.GetSection("AWSESetting"));
             services.AddTransient<TokenManager>();
 
             services.AddScoped<IFileManager, FileManager>();
+            services.AddScoped<IMailManager, MailManager>();
             services.AddScoped<IUserNotificationService, UserNotificationService>();
 
             return services;

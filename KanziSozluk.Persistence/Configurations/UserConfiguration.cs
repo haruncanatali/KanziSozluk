@@ -11,6 +11,7 @@ namespace KanziSozluk.Persistence.Configurations
             builder.Property(c => c.FirstName).HasMaxLength(75).IsRequired();
             builder.Property(c => c.Surname).HasMaxLength(75).IsRequired();
             builder.Property(c=>c.ProfilePhoto).HasMaxLength(255);
+            builder.Property(c => c.VerificationCode).HasMaxLength(25);
             builder.Property(c => c.Birthdate).IsRequired();
             builder.Property(c => c.Gender).IsRequired();
             builder.Property(c => c.Status).IsRequired();

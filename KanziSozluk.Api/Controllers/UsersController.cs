@@ -2,8 +2,10 @@
 using KanziSozluk.Application.Users.Commands.Create;
 using KanziSozluk.Application.Users.Commands.Delete;
 using KanziSozluk.Application.Users.Commands.Update;
+using KanziSozluk.Application.Users.Commands.VerifyAccount;
 using KanziSozluk.Application.Users.Queries.GetUser;
 using KanziSozluk.Application.Users.Queries.GetUsers;
+using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
@@ -22,6 +24,14 @@ namespace KanziSozluk.Api.Controllers
         public async Task<ActionResult<BaseResponseModel<GetUserVm>>> GetUser(long id)
         {
             return Ok(await Mediator.Send(new GetUserQuery { Id = id }));
+        }
+
+        [AllowAnonymous]
+        [HttpGet]
+        [Route("MailVerification")]
+        public async Task<ActionResult<BaseResponseModel<Unit>>> MailVerification([FromQuery] VerifyAccountCommand query)
+        {
+            return Ok(await Mediator.Send(query));
         }
 
         [AllowAnonymous]
