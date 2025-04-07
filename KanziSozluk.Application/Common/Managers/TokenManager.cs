@@ -57,6 +57,7 @@ namespace KanziSozluk.Application.Common.Managers
                 FirstName = appUser.FirstName,
                 LastName = appUser.Surname,
                 Role = responseRole,
+                Photo = appUser.ProfilePhoto
             };
             summary.Token = new JwtSecurityTokenHandler().WriteToken(token);
 

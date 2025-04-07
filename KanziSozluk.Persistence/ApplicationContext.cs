@@ -28,6 +28,7 @@ namespace KanziSozluk.Persistence
         public DbSet<TopicCategory> TopicCategories { get; set; }
         public DbSet<UsersPermission> UsersPermissions { get; set; }
         public DbSet<Complaint> Complaints { get; set; }
+        public DbSet<LoginRecord> LoginRecords { get; set; }
 
         #endregion
 
@@ -60,7 +61,8 @@ namespace KanziSozluk.Persistence
                 switch (entry.State)
                 {
                     case EntityState.Added:
-                        entry.Entity.CreatedBy = _currentUserService.UserId;
+                        if(entry.Entity.CreatedBy == 0)
+                            entry.Entity.CreatedBy = _currentUserService.UserId;
                         entry.Entity.CreatedAt = DateTime.Now;
                         break;
                     case EntityState.Modified:

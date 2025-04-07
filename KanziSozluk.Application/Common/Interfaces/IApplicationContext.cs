@@ -22,6 +22,7 @@ namespace KanziSozluk.Application.Common.Interfaces
         public DbSet<TopicCategory> TopicCategories { get; set; }
         public DbSet<UsersPermission> UsersPermissions { get; set; }
         public DbSet<Complaint> Complaints { get; set; }
+        public DbSet<LoginRecord> LoginRecords { get; set; }
 
         #endregion
 

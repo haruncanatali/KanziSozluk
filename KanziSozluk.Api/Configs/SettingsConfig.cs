@@ -25,6 +25,7 @@ namespace KanziSozluk.Api.Configs
 
             services.AddScoped<IFileManager, FileManager>();
             services.AddScoped<IMailManager, MailManager>();
+            services.AddScoped<IIpLocationService, IpLocationManager>();
             services.AddScoped<IUserNotificationService, UserNotificationService>();
 
             return services;

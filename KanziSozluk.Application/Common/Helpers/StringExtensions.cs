@@ -64,5 +64,19 @@ namespace KanziSozluk.Application.Common.Helpers
             return string.Equals(value, other, comparison);
         }
 
+        public static bool SafeStrToBool(this string? value)
+        {
+            if (String.IsNullOrWhiteSpace(value) || String.IsNullOrEmpty(value))
+                return false;
+
+            return value.SafeToLower().SafeContains("success") ||
+                   value.SafeToLower().SafeContains("evet") ||
+                   value.SafeToLower().SafeContains("dogru") ||
+                   value.SafeToLower().SafeContains("doğru") ||
+                   value.SafeToLower().SafeContains("true") ||
+                   value.SafeToLower().SafeContains("basarili") ||
+                   value.SafeToLower().SafeContains("başarılı");
+        }
+
     }
 }

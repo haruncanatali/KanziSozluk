@@ -19,6 +19,8 @@ builder.Services.AddSettingsConfig(builder.Configuration);
 
 builder.Services.AddScoped<ICurrentUserService, CurrentUserService>();
 builder.Services.AddCustomCors();
+builder.Services.AddHttpClient();
+builder.Services.AddHttpContextAccessor();
 
 var loggerConfig = SerilogConfig.CreateSerilogLogger(builder.Configuration);
 Log.Logger = loggerConfig.CreateLogger();
