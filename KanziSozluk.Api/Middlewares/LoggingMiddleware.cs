@@ -1,5 +1,7 @@
-﻿using Serilog.Context;
+﻿using KanziSozluk.Application.Common.Interfaces;
+using Serilog.Context;
 using System.Security.Claims;
+using KanziSozluk.Application.Common.Helpers;
 
 namespace KanziSozluk.Api.Middlewares
 {
@@ -14,6 +16,9 @@ namespace KanziSozluk.Api.Middlewares
 
         public async Task Invoke(HttpContext context)
         {
+            //var _currentUserService = context.RequestServices.GetRequiredService<ICurrentUserService>();
+
+
             var username = context.User?.Identity?.IsAuthenticated == true
                 ? context.User.Identity.Name
                 : null;
@@ -21,6 +26,20 @@ namespace KanziSozluk.Api.Middlewares
             var userId = context.User?.Identity?.IsAuthenticated == true
                 ? context.User.FindFirst(ClaimTypes.NameIdentifier)?.Value
                 : null;
+
+            // TODO: BAKILACAK
+            /*if (_currentUserService != null)
+            {
+                if (_currentUserService.Username.IsNullOrWhiteSpaceOrEmpty().PNot())
+                {
+                    username = _currentUserService.Username;
+                }
+
+                if (_currentUserService.UserId != null && _currentUserService.UserId > 0)
+                {
+                    userId = _currentUserService.UserId.ToString();
+                }
+            }*/
 
             int statusCode = context.Response.StatusCode;
             string statusColor = statusCode != 200 && statusCode != 201 && statusCode != 204 ? "#e74c3c" : "#2ecc71";

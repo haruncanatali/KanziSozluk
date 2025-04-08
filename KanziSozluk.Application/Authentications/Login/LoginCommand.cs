@@ -5,10 +5,12 @@ using KanziSozluk.Application.Common.Managers;
 using KanziSozluk.Application.Common.Mappings;
 using KanziSozluk.Application.Common.Models;
 using KanziSozluk.Application.LoginRecords.Commands.Create;
+using KanziSozluk.Domain.Enums;
 using KanziSozluk.Domain.Identity;
 using MediatR;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
+
 
 namespace KanziSozluk.Application.Authentications.Login
 {
@@ -26,6 +28,7 @@ namespace KanziSozluk.Application.Authentications.Login
             private readonly IApplicationContext _context;
             private readonly IIpLocationService _ipLocationService;
             private readonly IMediator _mediator;
+            
 
 
             public Handler(SignInManager<User> signInManager, TokenManager tokenManager, UserManager<User> userManager, IHttpContextAccessor httpContextAccessor, IApplicationContext context, IIpLocationService ipLocationService, IMediator mediator)
@@ -48,25 +51,47 @@ namespace KanziSozluk.Application.Authentications.Login
 
                 if (appUser != null)
                 {
+                    string? ip = _httpContextAccessor?.HttpContext?.Request?.Headers?["X-Forwarded-For"]
+                        .FirstOrDefault().SafeToString();
+
+                    if (ip.IsNullOrWhiteSpaceOrEmpty())
+                    {
+                        ip = _httpContextAccessor?.HttpContext?.Connection?.RemoteIpAddress.ToString();
+                    }
+
+                    var environment = Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT");
+
+                    if (environment.SafeEquals("Development"))
+                    {
+                        using var client = new HttpClient();
+                        ip = await client.GetStringAsync("https://api.ipify.org", cancellationToken);
+                    }
 
                     if (appUser.EmailConfirmed.PNot())
+                    {
+                        await SetUserLoginRecordAsync(ip, _context, _httpContextAccessor, _ipLocationService, _mediator, message: "Onaylanmamış E-Posta", isSuccessfull: false, userId: appUser.Id);
                         throw new BadRequestException("E-Posta hesabınıza gelen hesap doğrulama linkini onaylamalısınız.");
-
-                    string ip = (_httpContextAccessor?.HttpContext?.Request?.Headers?["X-Forwarded-For"].FirstOrDefault().SafeToString()
-                             ?? _httpContextAccessor?.HttpContext?.Connection?.RemoteIpAddress?.ToString()) ?? "";
-
+                    }
 
                     SignInResult result = await _signInManager.PasswordSignInAsync(appUser.UserName, request.Password,
                         false, false);
 
                     if (result.Succeeded)
                     {
-                        loginViewModel = await _tokenManager.GenerateToken(appUser);
-                        appUser.RefreshToken = loginViewModel.RefreshToken;
-                        appUser.RefreshTokenExpiredTime = loginViewModel.RefreshTokenExpireTime;
-                        await _userManager.UpdateAsync(appUser);
-                        await SetUserLoginRecordAsync(ip, _context, _httpContextAccessor, _ipLocationService, _mediator, message:"Başarılı", isSuccessfull: true, userId:appUser.Id);
-                        return BaseResponseModel<LoginDto>.Success(data: loginViewModel, $"Kullanıcı başarıyla giriş yaptı. Kullanıcı :{request.Username}");
+                        if (appUser.Status == UserStatus.Passive)
+                        {
+                            await SetUserLoginRecordAsync(ip, _context, _httpContextAccessor, _ipLocationService, _mediator, message: "Pasif Üyelik", isSuccessfull: false, userId: appUser.Id);
+                            throw new BadRequestException("Üyeliğiniz pasif durumdadır.");
+                        }
+                        else
+                        {
+                            loginViewModel = await _tokenManager.GenerateToken(appUser);
+                            appUser.RefreshToken = loginViewModel.RefreshToken;
+                            appUser.RefreshTokenExpiredTime = loginViewModel.RefreshTokenExpireTime;
+                            await _userManager.UpdateAsync(appUser);
+                            await SetUserLoginRecordAsync(ip, _context, _httpContextAccessor, _ipLocationService, _mediator, message: "Başarılı", isSuccessfull: true, userId: appUser.Id);
+                            return BaseResponseModel<LoginDto>.Success(data: loginViewModel, $"Kullanıcı başarıyla giriş yaptı. Kullanıcı :{request.Username}");
+                        }
                     }
                     else
                     {

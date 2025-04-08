@@ -53,7 +53,6 @@ AppContext.SetSwitch("Npgsql.EnableLegacyTimestampBehavior", true);
 
 app.UseSerilogRequestLogging();
 app.UseHttpLogging();
-app.UseMiddleware<ExceptionHandlingMiddleware>();
 app.UseSwagger();
 app.UseSwaggerUI();
 app.MigrateDatabase();
@@ -61,11 +60,12 @@ app.UseStaticFiles();
 app.UseHttpsRedirection();
 app.UseCors("myclients");
 app.UseMiddleware<LoggingMiddleware>();
-app.MapControllers();
 app.UseWebSockets();
 app.UseRouting();
 app.UseAuthentication();
 app.UseAuthorization();
+app.UseMiddleware<ExceptionHandlingMiddleware>();
+app.MapControllers();
 
 app.MapHub<UserHub>("/userHub"); // endpoint: /userHub
 

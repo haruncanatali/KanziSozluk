@@ -16,5 +16,20 @@
         {
             return !value;
         }
+
+        /// <summary>
+        /// String değerde en az 1 boşluk olmayan karakter arar.
+        /// </summary>
+        /// <param name="value">Dönüştürülecek string değeri.</param>
+        /// <returns>true veya false olarak boolean değer döndürür.</returns>
+        public static bool IsNullOrWhiteSpaceOrEmpty(this string? value)
+        {
+            if (String.IsNullOrWhiteSpace(value))
+                return true;
+            if (String.IsNullOrEmpty(value))
+                return true;
+
+            return false;
+        }
     }
 }

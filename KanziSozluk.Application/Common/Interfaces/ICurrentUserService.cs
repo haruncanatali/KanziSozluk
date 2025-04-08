@@ -4,6 +4,7 @@
     {
         long UserId { get; }
         string FullName { get; }
+        string Username { get; }
         bool IsAuthenticated { get; }
     }
 }

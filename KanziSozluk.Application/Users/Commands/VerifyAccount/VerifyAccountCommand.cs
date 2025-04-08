@@ -2,6 +2,7 @@
 using KanziSozluk.Application.Common.Helpers;
 using KanziSozluk.Application.Common.Interfaces;
 using KanziSozluk.Application.Common.Models;
+using KanziSozluk.Domain.Enums;
 using KanziSozluk.Domain.Identity;
 using MediatR;
 using Microsoft.AspNetCore.Identity;
@@ -32,7 +33,11 @@ namespace KanziSozluk.Application.Users.Commands.VerifyAccount
                     throw new BadRequestException("Kullanıcı bulunamadı.");
                 else
                 {
-                    if (user.VerificationValidityTime < DateTime.Now)
+                    if (user.EmailConfirmed)
+                    {
+                        throw new BadRequestException("Bu kullanıcı zaten E-Posta doğrulamasını yapmış bulunmaktadır.");
+                    }
+                    else if (user.VerificationValidityTime < DateTime.Now)
                     {
                         await _mailManager.PrepareVerificationMail(_userManager, user);
                         throw new BadRequestException("Doğrulama linki geçerlilik süresi dolmuştur. Doğrulama linki tekrardan E-Posta hesabınıza gönderildi.");
@@ -45,7 +50,7 @@ namespace KanziSozluk.Application.Users.Commands.VerifyAccount
                     else
                     {
                         user.EmailConfirmed = true;
-                        await _userManager.UpdateAsync(user);
+                        user.Status = UserStatus.Active;
                         return BaseResponseModel<Unit>.Success(Unit.Value, "Doğrulama başarıyla tamamlanmıştır. Lütfen giriş yapınız.");
                     }
                 }
