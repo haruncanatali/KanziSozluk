@@ -72,7 +72,7 @@ namespace KanziSozluk.Application.Authentications.Login
                     {
                         appUser.AccessFailedCount += 1;
                         await _userManager.UpdateAsync(appUser);
-                        await SetUserLoginRecordAsync(ip, _context, _httpContextAccessor, _ipLocationService, _mediator, message: "Şifre", isSuccessfull: false);
+                        await SetUserLoginRecordAsync(ip, _context, _httpContextAccessor, _ipLocationService, _mediator, message: "Şifre", userId:appUser.Id, isSuccessfull: false);
                     }
                 }
 

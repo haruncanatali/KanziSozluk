@@ -2,6 +2,7 @@
 using KanziSozluk.Application.LoginRecords.Commands.Create;
 using KanziSozluk.Application.LoginRecords.Commands.Delete;
 using KanziSozluk.Application.LoginRecords.Commands.Update;
+using KanziSozluk.Application.LoginRecords.Queries.GetLastLoginRecord;
 using KanziSozluk.Application.LoginRecords.Queries.GetLoginRecord;
 using KanziSozluk.Application.LoginRecords.Queries.GetLoginRecords;
 using Microsoft.AspNetCore.Mvc;
@@ -12,6 +13,13 @@ namespace KanziSozluk.Api.Controllers
     {
         [HttpGet]
         public async Task<ActionResult<BaseResponseModel<GetLoginRecordsVm>>> GetLoginRecords([FromQuery] GetLoginRecordsQuery query)
+        {
+            return Ok(await Mediator.Send(query));
+        }
+
+        [HttpGet]
+        [Route("LastRecord")]
+        public async Task<ActionResult<BaseResponseModel<GetLastLoginRecordVm>>> GetLastLoginRecord([FromQuery] GetLastLoginRecordQuery query)
         {
             return Ok(await Mediator.Send(query));
         }
