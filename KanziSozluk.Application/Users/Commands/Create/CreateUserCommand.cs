@@ -99,15 +99,40 @@ namespace KanziSozluk.Application.Users.Commands.Create
 
                         if (request.RoleName != null)
                         {
-                            Role? role = await _roleManager.FindByNameAsync(request.RoleName);
+                            if (request.RoleName.IsNullOrWhiteSpaceOrEmpty().PNot())
+                            {
+                                request.RoleName = request.RoleName.SafeTrim();
 
-                            if (role != null)
-                            {
-                                await _userManager.AddToRoleAsync(entity, request.RoleName);
-                            }
-                            else
-                            {
-                                await _userManager.AddToRoleAsync(entity, "Normal");
+                                if (request.RoleName.SafeContains(","))
+                                {
+                                    var selectedRoles = request.RoleName.Split(",").Select(x => x.SafeTrim()).ToList();
+                                    var rolesExists = await _roleManager.Roles
+                                        .Where(x => selectedRoles.Contains(x.Name))
+                                        .Select(x => x.Name)
+                                        .ToListAsync(cancellationToken);
+
+                                    if (rolesExists.Count != selectedRoles.Count)
+                                    {
+                                        throw new BadRequestException("Girilen rollerden biri sistemde bulunmuyor.");
+                                    }
+                                    else
+                                    {
+                                        await _userManager.AddToRolesAsync(entity, selectedRoles);
+                                    }
+                                }
+                                else
+                                {
+                                    var existingRoles = await _userManager.GetRolesAsync(entity);
+                                    await _userManager.RemoveFromRolesAsync(entity, existingRoles);
+
+                                    var roleExists = await _roleManager.RoleExistsAsync(request.RoleName);
+                                    if (!roleExists)
+                                    {
+                                        throw new BadRequestException("Belirtilen rol sistemde bulunmuyor.");
+                                    }
+
+                                    await _userManager.AddToRoleAsync(entity, request.RoleName);
+                                }
                             }
                         }
                         else

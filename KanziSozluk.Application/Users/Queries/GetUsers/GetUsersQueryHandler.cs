@@ -6,6 +6,7 @@ using KanziSozluk.Application.Users.Queries.Dtos;
 using KanziSozluk.Domain.Identity;
 using MediatR;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
 
 namespace KanziSozluk.Application.Users.Queries.GetUsers
 {
@@ -31,9 +32,13 @@ namespace KanziSozluk.Application.Users.Queries.GetUsers
                     (request.EmailConfirmed == null || c.EmailConfirmed == request.EmailConfirmed) &&
                     (request.UserStatus == null || c.Status == request.UserStatus)
                 )
+                .Include(c=>c.UserRoles)
+                .ThenInclude(c=>c.Role)
                 .ProjectTo<UserDto>(_mapper.ConfigurationProvider);
 
             var (users, totalSize) = await query.PagingListAsync(request.Page, request.PageSize, cancellationToken);
+
+            users = users.OrderBy(c => c.CreatedAt).ToList();
 
             return BaseResponseModel<GetUsersVm>.Success(
                 new GetUsersVm

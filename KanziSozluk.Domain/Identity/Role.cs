@@ -13,5 +13,7 @@ namespace KanziSozluk.Domain.Identity
         {
 
         }
+
+        public virtual ICollection<UserRole> UserRoles { get; set; }
     }
 }

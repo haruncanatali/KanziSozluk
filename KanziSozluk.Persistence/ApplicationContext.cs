@@ -81,6 +81,19 @@ namespace KanziSozluk.Persistence
         {
             builder.ApplyConfigurationsFromAssembly(typeof(ApplicationContext).Assembly);
             base.OnModelCreating(builder);
+
+            builder.Entity<User>()
+                .HasMany(c => c.UserRoles)
+                .WithOne(c => c.User)
+                .HasForeignKey(c => c.UserId)
+                .IsRequired();
+
+            builder.Entity<Role>()
+                .HasMany(c => c.UserRoles)
+                .WithOne(c => c.Role)
+                .HasForeignKey(c => c.RoleId)
+                .IsRequired();
+
         }
     }
 }

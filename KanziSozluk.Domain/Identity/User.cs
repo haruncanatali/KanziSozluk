@@ -27,6 +27,7 @@ namespace KanziSozluk.Domain.Identity
 
         public List<Entry> Entries { get; set; }
         public List<UsersPermission> UserPermissions { get; set; }
+        public virtual ICollection<UserRole> UserRoles { get; set; }
 
 
         [IgnoreDataMember]

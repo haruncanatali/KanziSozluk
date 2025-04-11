@@ -13,11 +13,13 @@ namespace KanziSozluk.Application.Users.Queries.GetUser
     {
         private readonly UserManager<User> _userManager;
         private readonly IMapper _mapper;
+        private readonly RoleManager<Role> _roleManager;
 
-        public GetUserQueryHandler(UserManager<User> userManager, IMapper mapper)
+        public GetUserQueryHandler(UserManager<User> userManager, IMapper mapper, RoleManager<Role> roleManager)
         {
             _userManager = userManager;
             _mapper = mapper;
+            _roleManager = roleManager;
         }
 
         public async  Task<BaseResponseModel<GetUserVm>> Handle(GetUserQuery request, CancellationToken cancellationToken)
@@ -25,6 +27,8 @@ namespace KanziSozluk.Application.Users.Queries.GetUser
             var user = await _userManager
                 .Users
                 .Where(c => c.Id == request.Id)
+                .Include(c=>c.UserRoles)
+                .ThenInclude(c=>c.Role)
                 .ProjectTo<UserDto>(_mapper.ConfigurationProvider)
                 .FirstOrDefaultAsync(cancellationToken);
 

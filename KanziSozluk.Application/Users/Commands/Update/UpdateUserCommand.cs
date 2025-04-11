@@ -1,4 +1,5 @@
 ﻿using KanziSozluk.Application.Common.Exceptions;
+using KanziSozluk.Application.Common.Helpers;
 using KanziSozluk.Application.Common.Interfaces;
 using KanziSozluk.Application.Common.Models;
 using KanziSozluk.Domain.Enums;
@@ -79,18 +80,40 @@ namespace KanziSozluk.Application.Users.Commands.Update
                         user.ProfilePhoto = await _fileManager.TakeUploadActionAsync(request.Photo, FileRoot.UserProfile);
                     }
 
-                    if (!string.IsNullOrWhiteSpace(request.RoleName))
+                    if (request.RoleName.IsNullOrWhiteSpaceOrEmpty().PNot())
                     {
-                        var existingRoles = await _userManager.GetRolesAsync(user);
-                        await _userManager.RemoveFromRolesAsync(user, existingRoles);
+                        request.RoleName = request.RoleName.SafeTrim();
 
-                        var roleExists = await _roleManager.RoleExistsAsync(request.RoleName);
-                        if (!roleExists)
+                        if (request.RoleName.SafeContains(","))
                         {
-                            throw new BadRequestException("Belirtilen rol sistemde bulunmuyor.");
-                        }
+                            var selectedRoles = request.RoleName.Split(",").Select(x => x.SafeTrim()).ToList();
+                            var rolesExists = await _roleManager.Roles
+                                .Where(x => selectedRoles.Contains(x.Name))
+                                .Select(x => x.Name)
+                                .ToListAsync(cancellationToken);
 
-                        await _userManager.AddToRoleAsync(user, request.RoleName);
+                            if (rolesExists.Count != selectedRoles.Count)
+                            {
+                                throw new BadRequestException("Girilen rollerden biri sistemde bulunmuyor.");
+                            }
+                            else
+                            {
+                                await _userManager.AddToRolesAsync(user, selectedRoles);
+                            }
+                        }
+                        else
+                        {
+                            var existingRoles = await _userManager.GetRolesAsync(user);
+                            await _userManager.RemoveFromRolesAsync(user, existingRoles);
+
+                            var roleExists = await _roleManager.RoleExistsAsync(request.RoleName);
+                            if (!roleExists)
+                            {
+                                throw new BadRequestException("Belirtilen rol sistemde bulunmuyor.");
+                            }
+
+                            await _userManager.AddToRoleAsync(user, request.RoleName);
+                        }
                     }
 
                     user.UpdatedAt = DateTime.Now;

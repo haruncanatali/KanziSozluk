@@ -3,6 +3,7 @@ using KanziSozluk.Application.Common.Helpers;
 using KanziSozluk.Application.Common.Mappings;
 using KanziSozluk.Domain.Enums;
 using KanziSozluk.Domain.Identity;
+using System.Linq;
 
 namespace KanziSozluk.Application.Users.Queries.Dtos
 {
@@ -18,6 +19,7 @@ namespace KanziSozluk.Application.Users.Queries.Dtos
         public bool EmailConfirmed { get; set; }
         public DateTime Birthdate { get; set; }
         public int Age { get; set; }
+        public string RoleName { get; set; }
 
         public Gender Gender { get; set; }
         public UserStatus Status { get; set; }
@@ -50,7 +52,9 @@ namespace KanziSozluk.Application.Users.Queries.Dtos
                 .ForMember(dest => dest.EmailConfirmedTxt, opt =>
                     opt.MapFrom(c => c.EmailConfirmed.ToBoolTrString()))
                 .ForMember(dest => dest.Age, opt =>
-                    opt.MapFrom(c => c.Birthdate.ToYearDifferenceInt(true)));
+                    opt.MapFrom(c => c.Birthdate.ToYearDifferenceInt(true)))
+                .ForMember(dest => dest.RoleName, opt =>
+                    opt.MapFrom(c => String.Join(",", c.UserRoles.Select(x => x.Role.Name))));
         }
     }
 }
