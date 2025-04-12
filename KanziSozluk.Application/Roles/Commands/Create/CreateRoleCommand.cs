@@ -6,11 +6,11 @@ using Microsoft.AspNetCore.Identity;
 
 namespace KanziSozluk.Application.Roles.Commands.Create
 {
-    public class CreateRoleCommand : IRequest<BaseResponseModel<Unit>>
+    public class CreateRoleCommand : IRequest<BaseResponseModel<long>>
     {
         public string Name { get; set; }
 
-        public class Handler : IRequestHandler<CreateRoleCommand, BaseResponseModel<Unit>>
+        public class Handler : IRequestHandler<CreateRoleCommand, BaseResponseModel<long>>
         {
             private readonly RoleManager<Role> _roleManager;
 
@@ -19,7 +19,7 @@ namespace KanziSozluk.Application.Roles.Commands.Create
                 _roleManager = roleManager;
             }
 
-            public async Task<BaseResponseModel<Unit>> Handle(CreateRoleCommand request, CancellationToken cancellationToken)
+            public async Task<BaseResponseModel<long>> Handle(CreateRoleCommand request, CancellationToken cancellationToken)
             {
                 Role? role = await _roleManager.FindByNameAsync(request.Name);
 
@@ -28,12 +28,14 @@ namespace KanziSozluk.Application.Roles.Commands.Create
                     throw new BadRequestException("Rol zaten sistemde eklidir.");
                 }
 
-                await _roleManager.CreateAsync(new Role
+                Role newRole = new Role
                 {
                     Name = request.Name
-                });
+                };
 
-                return BaseResponseModel<Unit>.Success(Unit.Value, "Rol başarıyla eklendi.");
+                await _roleManager.CreateAsync(newRole);
+
+                return BaseResponseModel<long>.Success(newRole.Id, "Rol başarıyla eklendi.");
             }
         }
     }

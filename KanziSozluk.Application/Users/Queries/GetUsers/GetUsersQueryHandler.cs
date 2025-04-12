@@ -34,11 +34,10 @@ namespace KanziSozluk.Application.Users.Queries.GetUsers
                 )
                 .Include(c=>c.UserRoles)
                 .ThenInclude(c=>c.Role)
+                .OrderBy(c=>c.CreatedAt)
                 .ProjectTo<UserDto>(_mapper.ConfigurationProvider);
 
             var (users, totalSize) = await query.PagingListAsync(request.Page, request.PageSize, cancellationToken);
-
-            users = users.OrderBy(c => c.CreatedAt).ToList();
 
             return BaseResponseModel<GetUsersVm>.Success(
                 new GetUsersVm

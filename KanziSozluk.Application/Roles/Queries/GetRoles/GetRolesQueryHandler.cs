@@ -6,6 +6,7 @@ using KanziSozluk.Application.Roles.Queries.Dtos;
 using KanziSozluk.Domain.Identity;
 using MediatR;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
 
 namespace KanziSozluk.Application.Roles.Queries.GetRoles
 {
@@ -24,7 +25,10 @@ namespace KanziSozluk.Application.Roles.Queries.GetRoles
         {
             var query = _roleManager
                 .Roles
+                .Include(c=>c.UserRoles)
+                .ThenInclude(c=>c.User)
                 .Where(c => (request.Name == null || c.Name!.ToLower().Contains(request.Name.ToLower())))
+                .OrderBy(c=> c.Id)
                 .ProjectTo<RoleDto>(_mapper.ConfigurationProvider);
 
             var (roles, totalSize) = await query.PagingListAsync(request.Page, request.PageSize, cancellationToken);

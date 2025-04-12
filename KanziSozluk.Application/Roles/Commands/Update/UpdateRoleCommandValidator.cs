@@ -14,7 +14,7 @@ namespace KanziSozluk.Application.Roles.Commands.Update
             RuleFor(c => c.Id)
                 .NotNull()
                 .WithMessage("Güncellenecek rol seçilmelidir.");
-            RuleFor(c => c.NewName)
+            RuleFor(c => c.Name)
                 .NotEmpty()
                 .WithMessage("Rol adı girilmelidir.");
         }

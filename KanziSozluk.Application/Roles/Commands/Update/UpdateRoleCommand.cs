@@ -6,12 +6,12 @@ using Microsoft.AspNetCore.Identity;
 
 namespace KanziSozluk.Application.Roles.Commands.Update
 {
-    public class UpdateRoleCommand : IRequest<BaseResponseModel<Unit>>
+    public class UpdateRoleCommand : IRequest<BaseResponseModel<long>>
     {
         public long Id { get; set; }
-        public string NewName { get; set; }
+        public string Name { get; set; }
 
-        public class Handler : IRequestHandler<UpdateRoleCommand, BaseResponseModel<Unit>>
+        public class Handler : IRequestHandler<UpdateRoleCommand, BaseResponseModel<long>>
         {
             private readonly RoleManager<Role> _roleManager;
 
@@ -20,7 +20,7 @@ namespace KanziSozluk.Application.Roles.Commands.Update
                 _roleManager = roleManager;
             }
 
-            public async Task<BaseResponseModel<Unit>> Handle(UpdateRoleCommand request, CancellationToken cancellationToken)
+            public async Task<BaseResponseModel<long>> Handle(UpdateRoleCommand request, CancellationToken cancellationToken)
             {
                 Role? role = await _roleManager.FindByIdAsync(request.Id.ToString());
 
@@ -29,13 +29,13 @@ namespace KanziSozluk.Application.Roles.Commands.Update
                     throw new NotFoundException("Güncellemek istediğiniz rol bulunamadı.");
                 }
 
-                var existingRole = await _roleManager.FindByNameAsync(request.NewName);
+                var existingRole = await _roleManager.FindByNameAsync(request.Name);
                 if (existingRole != null && existingRole.Id != role.Id)
                 {
                     throw new BadRequestException("Bu rol adı zaten sistemde mevcut.");
                 }
 
-                role.Name = request.NewName;
+                role.Name = request.Name;
                 var result = await _roleManager.UpdateAsync(role);
 
                 if (!result.Succeeded)
@@ -43,7 +43,7 @@ namespace KanziSozluk.Application.Roles.Commands.Update
                     throw new BadRequestException($"Rol güncellenirken hata oluştu: {string.Join(", ", result.Errors.Select(e => e.Description))}");
                 }
 
-                return BaseResponseModel<Unit>.Success(Unit.Value, "Rol başarıyla güncellendi.");
+                return BaseResponseModel<long>.Success(role.Id, "Rol başarıyla güncellendi.");
             }
         }
     }

@@ -3,7 +3,9 @@ using KanziSozluk.Application.Roles.Commands.Create;
 using KanziSozluk.Application.Roles.Commands.Delete;
 using KanziSozluk.Application.Roles.Commands.Update;
 using KanziSozluk.Application.Roles.Queries.Dtos;
+using KanziSozluk.Application.Roles.Queries.GetRole;
 using KanziSozluk.Application.Roles.Queries.GetRoles;
+using KanziSozluk.Application.Users.Queries.GetUser;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -13,22 +15,23 @@ namespace KanziSozluk.Api.Controllers
     public class RolesController : BaseController
     {
         [HttpGet]
-        public async Task<ActionResult<BaseResponseModel<List<RoleDto>>>> List([FromQuery] string? name)
+        public async Task<ActionResult<BaseResponseModel<List<RoleDto>>>> List([FromQuery] GetRolesQuery query)
         {
-            return Ok(await Mediator.Send(new GetRolesQuery
-            {
-                Name = name
-            }));
+            return Ok(await Mediator.Send(query));
         }
 
-        [AllowAnonymous]
+        [HttpGet("{id}")]
+        public async Task<ActionResult<BaseResponseModel<GetRoleVm>>> GetRole(long id)
+        {
+            return Ok(await Mediator.Send(new GetRoleQuery { Id = id }));
+        }
+
         [HttpPost]
         [ProducesResponseType(StatusCodes.Status201Created)]
         [ProducesDefaultResponseType]
-        public async Task<IActionResult> Create(CreateRoleCommand command)
+        public async Task<ActionResult<BaseResponseModel<long>>> Create([FromForm] CreateRoleCommand command)
         {
-            await Mediator.Send(command);
-            return Ok();
+            return Ok(await Mediator.Send(command));
         }
 
         [HttpPut]

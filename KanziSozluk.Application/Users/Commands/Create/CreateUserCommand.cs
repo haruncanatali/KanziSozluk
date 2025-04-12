@@ -85,6 +85,8 @@ namespace KanziSozluk.Application.Users.Commands.Create
 
                     var response = await _userManager.CreateAsync(entity, request.Password);
 
+                    bool userInAdminRole = false;
+
                     if (response.Succeeded)
                     {
                         Role? normalRole = await _roleManager.FindByNameAsync("Normal");
@@ -117,6 +119,8 @@ namespace KanziSozluk.Application.Users.Commands.Create
                                     }
                                     else
                                     {
+                                        if (selectedRoles.Contains("Admin"))
+                                            userInAdminRole = true;
                                         await _userManager.AddToRolesAsync(entity, selectedRoles);
                                     }
                                 }
@@ -130,6 +134,9 @@ namespace KanziSozluk.Application.Users.Commands.Create
                                     {
                                         throw new BadRequestException("Belirtilen rol sistemde bulunmuyor.");
                                     }
+
+                                    if (request.RoleName.SafeContains("Admin"))
+                                        userInAdminRole = true;
 
                                     await _userManager.AddToRoleAsync(entity, request.RoleName);
                                 }
@@ -166,9 +173,18 @@ namespace KanziSozluk.Application.Users.Commands.Create
                     await _context.UsersPermissions.AddRangeAsync(permissions, cancellationToken);
                     await _context.SaveChangesAsync(cancellationToken);
 
-                    var sendVerificationMailResponse = await _mailManager.PrepareVerificationMail(_userManager, entity);
-                    if (sendVerificationMailResponse.PNot())
-                        throw new BadRequestException("Doğrulama mesajı gönderilirken sistem hatası meydana geldi.");
+                    if (userInAdminRole.PNot())
+                    {
+                        var sendVerificationMailResponse = await _mailManager.PrepareVerificationMail(_userManager, entity);
+                        if (sendVerificationMailResponse.PNot())
+                            throw new BadRequestException("Doğrulama mesajı gönderilirken sistem hatası meydana geldi.");
+                    }
+                    else
+                    {
+                        entity.EmailConfirmed = true;
+                        entity.Status = UserStatus.Active;
+                        await _userManager.UpdateAsync(entity);
+                    }
 
                     await transaction.CommitAsync(cancellationToken);
 
