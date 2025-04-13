@@ -24,6 +24,8 @@ namespace KanziSozluk.Application.Topics.Queries.GetTopic
             TopicDto? topic = await _context
                 .Topics
                 .Where(c => c.Id == request.Id)
+                .Include(c => c.TopicCategory)
+                .Include(c => c.Entries)
                 .ProjectTo<TopicDto>(_mapper.ConfigurationProvider)
                 .FirstOrDefaultAsync(cancellationToken);
 

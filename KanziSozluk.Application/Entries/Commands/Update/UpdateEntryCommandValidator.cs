@@ -9,9 +9,6 @@ namespace KanziSozluk.Application.Entries.Commands.Update
             RuleFor(c => c.Id)
                 .NotNull()
                 .WithMessage("Güncellenecek konu maddesi seçilmelidir.");
-            RuleFor(c => c.UserId)
-                .NotNull()
-                .WithMessage("Konu maddesi giren kullanıcı uygun olmalıdır.");
             RuleFor(c => c.TopicId)
                 .NotNull()
                 .WithMessage("Maddenin konusu seçilmelidir.");

@@ -6,6 +6,7 @@ using KanziSozluk.Application.Common.Models;
 using KanziSozluk.Application.TopicCategories.Queries.Dtos;
 using KanziSozluk.Application.Topics.Queries.Dtos;
 using MediatR;
+using Microsoft.EntityFrameworkCore;
 
 namespace KanziSozluk.Application.Topics.Queries.GetTopics
 {
@@ -30,6 +31,9 @@ namespace KanziSozluk.Application.Topics.Queries.GetTopics
                     (request.TopicCategoryId == null || c.TopicCategoryId == request.TopicCategoryId) &&
                     (request.Status == null || c.Status == request.Status)
                 )
+                .Include(c=>c.TopicCategory)
+                .Include(c=>c.Entries)
+                .OrderBy(c=>c.CreatedAt)
                 .ProjectTo<TopicDto>(_mapper.ConfigurationProvider);
 
             var (topics, totalSize) = await query.PagingListAsync(request.Page, request.PageSize, cancellationToken);

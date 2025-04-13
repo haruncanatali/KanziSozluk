@@ -17,6 +17,9 @@ namespace KanziSozluk.Application.Topics.Queries.Dtos
         public string CreatedAtTxt { get; set; }
         public string UpdatedTxt { get; set; }
 
+        public string TopicCategoryTitle { get; set; }
+        public int EntryCount { get; set; }
+
         public void Mapping(Profile profile)
         {
             profile.CreateMap<Topic, TopicDto>()
@@ -25,7 +28,9 @@ namespace KanziSozluk.Application.Topics.Queries.Dtos
                 .ForMember(dest => dest.CreatedAtTxt, opt =>
                     opt.MapFrom(c => c.CreatedAt.ToPrivateDateString(true)))
                 .ForMember(dest => dest.UpdatedTxt, opt =>
-                    opt.MapFrom(c => c.UpdatedAt.ToPrivateNullableDateString(true)));
+                    opt.MapFrom(c => c.UpdatedAt.ToPrivateNullableDateString(true)))
+                .ForMember(dest => dest.TopicCategoryTitle, opt => 
+                    opt.MapFrom(c=>c.TopicCategory.Name));
         }
     }
 }

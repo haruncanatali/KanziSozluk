@@ -12,7 +12,6 @@ namespace KanziSozluk.Application.Entries.Commands.Update
     public class UpdateEntryCommand : IRequest<BaseResponseModel<long>>
     {
         public long Id { get; set; }
-        public long UserId { get; set; }
         public long TopicId { get; set; }
         public string Content { get; set; }
         public EntryStatus? Status { get; set; }
@@ -46,7 +45,7 @@ namespace KanziSozluk.Application.Entries.Commands.Update
                 if (isAuthUser.PNot())
                     throw new BadRequestException("Bu işlemi yapmaya yetkiniz bulunmamaktadır.");
 
-                entry.UserId = request.UserId;
+                entry.UserId = _currentUserService.UserId;
                 entry.TopicId = request.TopicId;
                 entry.Content = request.Content;
                 entry.Status = request.Status ?? entry.Status;

@@ -141,10 +141,7 @@ namespace KanziSozluk.Persistence.Migrations
                     b.Property<long>("CreatedBy")
                         .HasColumnType("bigint");
 
-                    b.Property<int>("EntryId")
-                        .HasColumnType("integer");
-
-                    b.Property<long>("EntryId1")
+                    b.Property<long>("EntryId")
                         .HasColumnType("bigint");
 
                     b.Property<bool>("IsUpvote")
@@ -158,7 +155,7 @@ namespace KanziSozluk.Persistence.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("EntryId1");
+                    b.HasIndex("EntryId");
 
                     b.ToTable("EntryLikes");
                 });
@@ -533,19 +530,9 @@ namespace KanziSozluk.Persistence.Migrations
                     b.Property<long>("RoleId")
                         .HasColumnType("bigint");
 
-                    b.Property<long>("RoleId1")
-                        .HasColumnType("bigint");
-
-                    b.Property<long>("UserId1")
-                        .HasColumnType("bigint");
-
                     b.HasKey("UserId", "RoleId");
 
                     b.HasIndex("RoleId");
-
-                    b.HasIndex("RoleId1");
-
-                    b.HasIndex("UserId1");
 
                     b.ToTable("AspNetUserRoles", (string)null);
                 });
@@ -661,7 +648,7 @@ namespace KanziSozluk.Persistence.Migrations
                 {
                     b.HasOne("KanziSozluk.Domain.Entities.Entry", "Entry")
                         .WithMany("EntryLikes")
-                        .HasForeignKey("EntryId1")
+                        .HasForeignKey("EntryId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
@@ -692,27 +679,15 @@ namespace KanziSozluk.Persistence.Migrations
 
             modelBuilder.Entity("KanziSozluk.Domain.Identity.UserRole", b =>
                 {
-                    b.HasOne("KanziSozluk.Domain.Identity.Role", null)
-                        .WithMany()
-                        .HasForeignKey("RoleId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
                     b.HasOne("KanziSozluk.Domain.Identity.Role", "Role")
                         .WithMany("UserRoles")
-                        .HasForeignKey("RoleId1")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.HasOne("KanziSozluk.Domain.Identity.User", null)
-                        .WithMany()
-                        .HasForeignKey("UserId")
+                        .HasForeignKey("RoleId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
                     b.HasOne("KanziSozluk.Domain.Identity.User", "User")
                         .WithMany("UserRoles")
-                        .HasForeignKey("UserId1")
+                        .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 

@@ -31,7 +31,7 @@ namespace KanziSozluk.Application.Entries.Queries.Dtos
                 .ForMember(dest => dest.LikeCount, opt =>
                     opt.MapFrom(c => c.EntryLikes.Count(x => x.IsUpvote)))
                 .ForMember(dest => dest.DislikeCount, opt =>
-                    opt.MapFrom(c => c.EntryLikes.Count(x => x.IsUpvote.PNot())))
+                    opt.MapFrom(c => c.EntryLikes.Count(x => x.IsUpvote == false)))
                 .ForMember(dest => dest.StatusTxt, opt => 
                     opt.MapFrom(c=>c.Status.GetDescription()))
                 .ForMember(dest => dest.TopicTitle, opt => 

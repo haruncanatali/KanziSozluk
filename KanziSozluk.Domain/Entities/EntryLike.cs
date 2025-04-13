@@ -6,7 +6,7 @@ namespace KanziSozluk.Domain.Entities
     {
         public bool IsUpvote { get; set; }
 
-        public int EntryId { get; set; }
+        public long EntryId { get; set; }
 
         public Entry Entry { get; set; }
     }

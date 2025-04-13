@@ -12,7 +12,6 @@ namespace KanziSozluk.Application.Entries.Commands.Create
     public class CreateEntryCommand : IRequest<BaseResponseModel<long>>
     {
         public string Content { get; set; }
-        public long UserId { get; set; }
         public long TopicId { get; set; }
 
         public class Handler : IRequestHandler<CreateEntryCommand, BaseResponseModel<long>>
@@ -33,7 +32,7 @@ namespace KanziSozluk.Application.Entries.Commands.Create
                 if (isTopicExist.PNot())
                     throw new BadRequestException("Konu bulunamadı.");
 
-                bool isUserExist = await _context.Users.AnyAsync(x => x.Id == request.UserId, cancellationToken);
+                bool isUserExist = await _context.Users.AnyAsync(x => x.Id == _currentUserService.UserId, cancellationToken);
 
                 if (isUserExist.PNot())
                     throw new BadRequestException("Kullanıcı bulunamadı.");
@@ -52,7 +51,7 @@ namespace KanziSozluk.Application.Entries.Commands.Create
                 Entry entry = new Entry
                 {
                     Content = request.Content,
-                    UserId = request.UserId,
+                    UserId = _currentUserService.UserId,
                     TopicId = request.TopicId,
                     Status = EntryStatus.Active
                 };

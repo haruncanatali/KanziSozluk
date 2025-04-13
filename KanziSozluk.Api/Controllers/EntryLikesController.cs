@@ -1,6 +1,6 @@
 ﻿using KanziSozluk.Application.Common.Models;
-using KanziSozluk.Application.Entries.Commands.Delete;
 using KanziSozluk.Application.EntryLikes.Commands.Create;
+using KanziSozluk.Application.EntryLikes.Commands.Delete;
 using KanziSozluk.Application.EntryLikes.Commands.Update;
 using KanziSozluk.Application.EntryLikes.Queries.GetEntryLike;
 using KanziSozluk.Application.EntryLikes.Queries.GetEntryLikes;
@@ -43,7 +43,7 @@ namespace KanziSozluk.Api.Controllers
         [ProducesResponseType(StatusCodes.Status404NotFound)]
         public async Task<IActionResult> Delete(int id)
         {
-            await Mediator.Send(new DeleteEntryCommand { Id = id });
+            await Mediator.Send(new DeleteEntryLikeCommand { Id = id });
             return NoContent();
         }
     }

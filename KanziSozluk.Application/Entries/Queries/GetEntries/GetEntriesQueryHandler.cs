@@ -29,7 +29,9 @@ namespace KanziSozluk.Application.Entries.Queries.GetEntries
                 .Where(c =>
                     (request.TopicId == null || c.TopicId == request.TopicId) &&
                     (request.EntryStatus == null || c.Status == request.EntryStatus) &&
-                    (request.TopicStatus == null || c.Topic.Status == request.TopicStatus)
+                    (request.TopicStatus == null || c.Topic.Status == request.TopicStatus) &&
+                    (request.CreatedBy == null || c.CreatedBy == request.CreatedBy) &&
+                    (request.EntryId == null || c.Id == request.EntryId)
                 )
                 .ProjectTo<EntryDto>(_mapper.ConfigurationProvider);
 
