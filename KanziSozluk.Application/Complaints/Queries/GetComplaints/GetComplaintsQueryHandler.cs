@@ -33,7 +33,9 @@ namespace KanziSozluk.Application.Complaints.Queries.GetComplaints
                     (String.IsNullOrEmpty(request.Surname) || c.Surname.SafeReplace(" ", "").SafeToLower()
                         .Contains(request.Surname.SafeReplace(" ", "").SafeToLower())) &&
                     (request.ComplaintType == null || c.ComplaintType == request.ComplaintType) &&
-                    (request.ComplaintStatus == null || c.ComplaintStatus == request.ComplaintStatus)
+                    (request.ComplaintStatus == null || c.ComplaintStatus == request.ComplaintStatus) &&
+                    (request.UserId == null || c.UserId == request.UserId) &&
+                    (request.EntryId == null || c.EntryId == request.EntryId)
                 )
                 .ProjectTo<ComplaintDto>(_mapper.ConfigurationProvider);
 

@@ -9,8 +9,8 @@ namespace KanziSozluk.Application.UsersPermissions.Queries.Dtos
 {
     public class UserPermissionDto : BaseDto, IMapFrom<UsersPermission>
     {
-        public int UserId { get; set; }
-        public int Permission { get; set; }
+        public long UserId { get; set; }
+        public long Permission { get; set; }
 
         public string PermissionTxt { get; set; }
         public string CreatedAtTxt { get; set; }

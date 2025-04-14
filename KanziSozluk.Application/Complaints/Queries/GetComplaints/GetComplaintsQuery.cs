@@ -12,6 +12,8 @@ namespace KanziSozluk.Application.Complaints.Queries.GetComplaints
         public ComplaintType? ComplaintType { get; set; }
         public string? Name { get; set; }
         public string? Surname { get; set; }
+        public long? UserId { get; set; }
+        public long? EntryId { get; set; }
 
         public int Page { get; set; }
         public int PageSize { get; set; }

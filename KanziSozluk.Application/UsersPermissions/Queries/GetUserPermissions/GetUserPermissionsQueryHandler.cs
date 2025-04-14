@@ -35,11 +35,14 @@ namespace KanziSozluk.Application.UsersPermissions.Queries.GetUserPermissions
             if (result.Succeeded.PNot() || result.Data?.Count == 0)
                 throw new BadRequestException("Sistemde geçerli yetki bilgileri bulunamadı.");
 
+            var commonKeys = result.Data!.CommonValues.Select(x => x.Key).ToList();
+
             var userPermissions = await _context
                 .UsersPermissions
-                .Where(c => c.UserId == request.UserId && result!.Data!.CommonValues.Exists(x => x.Key == c.Permission))
+                .Where(c => c.UserId == request.UserId && commonKeys.Contains(c.Permission))
                 .ProjectTo<UserPermissionDto>(_mapper.ConfigurationProvider)
                 .ToListAsync(cancellationToken);
+
 
             return BaseResponseModel<GetUserPermissionsVm>
                 .Success(new GetUserPermissionsVm{UserPermissions = userPermissions, Count = userPermissions.Count}, "Kullanıcı izinleri başarıyla getirildi.");

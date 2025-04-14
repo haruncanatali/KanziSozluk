@@ -2,6 +2,7 @@
 using KanziSozluk.Application.Users.Commands.Delete;
 using KanziSozluk.Application.UsersPermissions.Commands.Create;
 using KanziSozluk.Application.UsersPermissions.Commands.Update;
+using KanziSozluk.Application.UsersPermissions.Commands.UpdateUserPermissionSp;
 using KanziSozluk.Application.UsersPermissions.Queries.GetUserPermissions;
 using Microsoft.AspNetCore.Mvc;
 
@@ -22,6 +23,15 @@ namespace KanziSozluk.Api.Controllers
         {
             return Ok(await Mediator.Send(command));
         }
+
+        [HttpPut]
+        [Route("UpdateSp")]
+        [ProducesDefaultResponseType]
+        public async Task<ActionResult<BaseResponseModel<long>>> UpdateSp([FromForm] UpdateUserPermissionSpCommand command)
+        {
+            return Ok(await Mediator.Send(command));
+        }
+
 
         [HttpPut]
         [ProducesResponseType(StatusCodes.Status201Created)]
